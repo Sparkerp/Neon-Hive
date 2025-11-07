@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dark Neon Feed</title>
+<style>
+body { margin:0; font-family: monospace; background:#0d0d0d; color:#0ff; }
+header { display:flex; justify-content:space-between; padding:10px 20px; background:#111; border-bottom:1px solid #0ff; }
+header a { color:#0ff; text-decoration:none; }
+#posts { padding:20px; }
+.post { background:#111; border:1px solid #0ff; padding:10px; margin-bottom:10px; border-radius:5px; }
+#createForm { display:none; margin:20px; }
+input, textarea, button { font-family:monospace; margin-bottom:10px; padding:5px; border:1px solid #0ff; background:#0d0d0d; color:#0ff; border-radius:3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="#" id="siteLink">Your Site Link</a>
+  <div id="authArea">
+    <input type="email" id="loginEmail" placeholder="Your Gmail">
+    <button id="loginBtn">Login</button>
+  </div>
+</header>
+
+<div id="createForm">
+  <textarea id="text" placeholder="Write something..."></textarea>
+  <button id="postBtn">Post</button>
+</div>
+
+<div id="posts"></div>
+
+<script>
+const allowedEmail = "fenixladybird@gmail.com";
+
+const loginBtn = document.getElementById('loginBtn');
+const loginEmail = document.getElementById('loginEmail');
+const authArea = document.getElementById('authArea');
+const form = document.getElementById('createForm');
+const postBtn = document.getElementById('postBtn');
+const postsDiv = document.getElementById('posts');
+
+// Load saved posts from localStorage
+let posts = JSON.parse(localStorage.getItem('posts') || "[]");
+posts.forEach(p => addPost(p));
+
+loginBtn.addEventListener('click', () => {
+  const email = loginEmail.value.trim();
+  if(email === allowedEmail){
+    authArea.innerHTML = `<span>${email}</span> <button id="logoutBtn">Logout</button>`;
+    form.style.display = 'block';
+    document.getElementById('logoutBtn').onclick = () => location.reload();
+  } else {
+    alert('Only Mods can post.');
+  }
+});
+
+function addPost(text){
+  const div = document.createElement('div');
+  div.className = 'post';
+  div.textContent = text;
+  postsDiv.prepend(div);
+}
+
+postBtn.addEventListener('click', () => {
+  const text = document.getElementById('text').value.trim();
+  if(text !== ""){
+    addPost(text);
+    posts.unshift(text);
+    localStorage.setItem('posts', JSON.stringify(posts));
+    document.getElementById('text').value = '';
+  }
+});
+
+// Show initial posts
+if(posts.length === 0){
+  addPost("Welcome to the dark neon feed!");
+}
+</script>
+
+</body>
+</html>
